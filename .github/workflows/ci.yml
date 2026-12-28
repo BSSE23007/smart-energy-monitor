@@ -1,0 +1,44 @@
+name: Smart Energy Monitor CI/CD & Security Scans
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  firmware-and-python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install PlatformIO & run native C++17 FSM tests
+        run: |
+          pip install platformio bandit
+          cd firmware && pio test -e native
+      - name: Run TinyML, OTA, Shadow, and Simulator tests
+        run: |
+          PYTHONPATH=. python3 tinyml/train_and_quantize.py
+          PYTHONPATH=. python3 -m unittest discover -s tests -v
+      - name: SAST Scan (Bandit)
+        run: |
+          bandit -r backend ota simulator tinyml -ll
+
+  secret-and-container-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret Scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Docker Compose & Config Security Scan (Trivy)
+        uses: aquasecurity/trivy-action@0.20.0
+        with:
+          scan-type: 'config'
+          scan-ref: 'docker/'
+          severity: 'HIGH,CRITICAL'
