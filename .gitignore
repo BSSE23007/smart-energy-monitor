@@ -1,0 +1,59 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Certificates & private keys (NEVER commit)
+certificates/
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.srl
+mosquitto_passwd
+
+# PlatformIO & C/C++ build artifacts
+firmware/.pio/
+.pio/
+*.o
+*.elf
+*.bin
+*.hex
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Docker volumes & runtime data
+docker/data/
+docker/mosquitto/data/
+docker/mosquitto/log/
+docker/influxdb/data/
+docker/grafana/data/
+docker/nodered/data/
+logs/
+*.log
+
+# LaTeX build artifacts
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
