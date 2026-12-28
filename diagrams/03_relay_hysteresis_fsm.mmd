@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> IDLE_OFF
+    IDLE_OFF --> INRUSH_GRACE: command_on()
+    INRUSH_GRACE --> NORMAL_ON: t >= 1500ms
+    INRUSH_GRACE --> FAULT_TRIPPED_HIGH: I > 1200mA
+    NORMAL_ON --> FAULT_TRIPPED_HIGH: I > 650mA for 300ms
+    NORMAL_ON --> FAULT_TRIPPED_LOW: I < 45mA for 1000ms
+    FAULT_TRIPPED_HIGH --> IDLE_OFF: reset_fault()
+    FAULT_TRIPPED_LOW --> IDLE_OFF: reset_fault()

@@ -1,0 +1,8 @@
+sequenceDiagram
+    participant UI as Cloud/UI
+    participant SH as SP-02 Shadow
+    participant DEV as ESP32 / Sim
+    UI->>SH: shadow/update {relay1: true, reset_fault: true}
+    SH->>DEV: shadow/delta {reset_fault: true, relay1: true}
+    DEV->>DEV: Clear latch & energize Relay 1
+    DEV->>SH: shadow/reported {relay1: true, latched1: false}

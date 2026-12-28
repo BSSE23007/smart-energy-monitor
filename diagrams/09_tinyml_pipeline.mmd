@@ -1,0 +1,6 @@
+flowchart LR
+    RAW[16-Sample I/V Window] --> FEAT[4 Features: mean_I, std_I, peak_ratio, v_sag]
+    FEAT --> QUANT[Int8 Quantized Logistic Scorer]
+    QUANT --> SCORE{Score >= 0.65?}
+    SCORE -->|Yes| ALERT[Grafana Predictive Maintenance Alert]
+    SCORE -->|No| OK[Normal Operation]

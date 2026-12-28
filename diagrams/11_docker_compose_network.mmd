@@ -1,0 +1,5 @@
+flowchart LR
+    HOST[Host Ports: 8883, 1880, 8086, 3000] --> MOSQ[sem-mosquitto]
+    MOSQ --> NR[sem-nodered]
+    NR --> INF[sem-influxdb]
+    INF --> GRAF[sem-grafana]

@@ -1,0 +1,5 @@
+flowchart LR
+    FRAME[TelemetryFrame Struct] --> JSON[JSON Encoder ~145B]
+    FRAME --> CBOR[RFC 8949 CBOR Encoder ~85B]
+    CBOR --> MQTT[MQTT Binary Payload]
+    JSON --> MQTT

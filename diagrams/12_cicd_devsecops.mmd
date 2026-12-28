@@ -1,0 +1,6 @@
+flowchart LR
+    PUSH[Git Push / PR] --> PIO[pio test -e native]
+    PUSH --> PY[unittest: Shadow/Sim/TinyML/OTA]
+    PY --> SAST[Bandit SAST]
+    PUSH --> SEC[Gitleaks Secret Scan]
+    PUSH --> TRIVY[Trivy Docker Config Scan]

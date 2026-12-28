@@ -1,0 +1,5 @@
+flowchart LR
+    SAMPLE[1000ms Telemetry Frame] --> CHECK{MQTT Connected?}
+    CHECK -->|Yes| PUB[Publish QoS 1]
+    CHECK -->|No| RB[RingBuffer 128 Frames Drop-Oldest]
+    RB -->|On Reconnect| DRAIN[FIFO Drain to Mosquitto]

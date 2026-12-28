@@ -1,0 +1,9 @@
+classDiagram
+    class IClockHal { +millis() uint32_t }
+    class ISensorHal { +init() bool +read_channel(ch) ChannelReading }
+    class IRelayHal { +set_relay(ch, en) +get_relay(ch) bool }
+    class IDisplayHal { +render_status(...) }
+    EnergyMonitorApp --> IClockHal
+    EnergyMonitorApp --> ISensorHal
+    EnergyMonitorApp --> IRelayHal
+    EnergyMonitorApp --> IDisplayHal

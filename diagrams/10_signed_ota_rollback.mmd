@@ -1,0 +1,10 @@
+flowchart TD
+    MAN[Signed OTA Manifest + SHA-256] --> SIG{HMAC Sig Valid?}
+    SIG -->|No| REJ1[Reject]
+    SIG -->|Yes| VER{SemVer > Active?}
+    VER -->|No| REJ2[Anti-Rollback Reject]
+    VER -->|Yes| SHA{SHA-256 Match?}
+    SHA -->|No| REJ3[Reject]
+    SHA -->|Yes| BOOT{Post-Boot Healthy?}
+    BOOT -->|No| RB[Auto Rollback to last_good]
+    BOOT -->|Yes| COMMIT[Commit New Version]

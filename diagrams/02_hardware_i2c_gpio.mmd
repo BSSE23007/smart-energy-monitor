@@ -1,0 +1,8 @@
+flowchart TD
+    ESP[ESP-WROOM-32] -->|I2C SDA=21 SCL=22| BUS[I2C Bus]
+    BUS --> INA1[INA219 Ch1 0x40]
+    BUS --> INA2[INA219 Ch2 0x41]
+    BUS --> OLED[SSD1306 OLED 0x3C]
+    ESP -->|GPIO 26| R1[Relay Ch1 -> 12V Fan 1]
+    ESP -->|GPIO 27| R2[Relay Ch2 -> 12V Fan 2]
+    BTN[Reset Button] -->|GPIO 14 PULLUP| ESP

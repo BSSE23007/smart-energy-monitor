@@ -1,0 +1,8 @@
+flowchart LR
+    ESP[ESP-WROOM-32 + Dual INA219 0x40/0x41 + OLED + 2-Ch Relay] -->|MQTT QoS1 mTLS :8883| MOSQ[Eclipse Mosquitto + ACLs]
+    MOSQ --> NR[Node-RED Ingestion]
+    NR --> INFLUX[(InfluxDB v2 720h TTL)]
+    INFLUX --> GRAF[Grafana Dashboards]
+    NR --> TML[TinyML Int8 Scorer]
+    TML --> INFLUX
+    MOSQ <-->|SP-02 Shadow| SHADOW[Device Shadow Service]

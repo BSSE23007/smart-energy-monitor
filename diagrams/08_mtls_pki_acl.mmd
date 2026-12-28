@@ -1,0 +1,6 @@
+flowchart TD
+    CA[SEM-Root-CA RSA-4096] --> SRV[mosquitto.crt SAN=mosquitto,localhost]
+    CA --> C1[esp32-sem-01.crt]
+    CA --> C2[nodered-gw.crt]
+    CA --> C3[sim-client.crt]
+    SRV --> ACL[Mosquitto use_identity_as_username + aclfile]
