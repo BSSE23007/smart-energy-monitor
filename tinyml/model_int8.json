@@ -1,0 +1,15 @@
+{
+  "model_type": "int8_logistic_anomaly_scorer",
+  "window_size": 16,
+  "threshold": 0.65,
+  "scale": 0.040228310203717844,
+  "weights_int8": [
+    91,
+    127,
+    96,
+    79
+  ],
+  "bias": -1.2729968148756272,
+  "holdout_accuracy": 0.8125,
+  "honesty_tag": "Simulated (synthetic training & holdout)"
+}

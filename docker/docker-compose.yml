@@ -1,0 +1,93 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: sem-mosquitto
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT_TLS:-8883}:8883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/aclfile:/mosquitto/config/aclfile:ro
+      - ../certificates:/mosquitto/certs:ro
+      - mosquitto_data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt --cert /mosquitto/certs/nodered-gw.crt --key /mosquitto/certs/nodered-gw.key -t health/check -m ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: sem-influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_ADMIN_USER:-admin}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_ADMIN_PASSWORD:-changeme-local-dev-only}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG:-itu-se461t}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-energy_telemetry}
+      DOCKER_INFLUXDB_INIT_RETENTION: ${INFLUXDB_RETENTION_HOURS:-720}h
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN:-changeme-local-influxdb-token-dev-only}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  nodered:
+    image: nodered/node-red:3.1
+    container_name: sem-nodered
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+    ports:
+      - "1880:1880"
+    environment:
+      INFLUXDB_TOKEN: ${INFLUXDB_ADMIN_TOKEN:-changeme-local-influxdb-token-dev-only}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-itu-se461t}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-energy_telemetry}
+    volumes:
+      - ./nodered/flows.json:/data/flows.json:ro
+      - ../certificates:/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:1880/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: sem-grafana
+    restart: unless-stopped
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-changeme-local-grafana-only}
+      INFLUXDB_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN:-changeme-local-influxdb-token-dev-only}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-itu-se461t}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-energy_telemetry}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../dashboard:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mosquitto_data:
+  influxdb_data:
+  grafana_data:

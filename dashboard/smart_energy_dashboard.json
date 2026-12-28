@@ -1,0 +1,60 @@
+{
+  "id": null,
+  "uid": "sem-dual-ch",
+  "title": "Smart Energy Monitor — Dual-Channel & TinyML",
+  "tags": ["se461t", "esp32", "tinyml"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Channel 1 & 2 Current (mA)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"energy_telemetry\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ch1_ma\" or r._field == \"ch2_ma\"))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Channel 1 & 2 Bus Voltage (V)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "refId": "B",
+          "query": "from(bucket: \"energy_telemetry\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"ch1_v\" or r._field == \"ch2_v\"))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "TinyML Anomaly Score (0..1)",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "refId": "C",
+          "query": "from(bucket: \"energy_telemetry\") |> range(start: -15m) |> filter(fn: (r) => r._measurement == \"tinyml\" and r._field == \"anomaly_score\") |> last()"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Active Faults (Ch1 / Ch2)",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 8 },
+      "targets": [
+        {
+          "refId": "D",
+          "query": "from(bucket: \"energy_telemetry\") |> range(start: -15m) |> filter(fn: (r) => r._measurement == \"telemetry\" and (r._field == \"fault1\" or r._field == \"fault2\")) |> last()"
+        }
+      ]
+    }
+  ]
+}

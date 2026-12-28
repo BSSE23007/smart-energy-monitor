@@ -1,0 +1,66 @@
+[
+  {
+    "id": "sem-flow-tab",
+    "type": "tab",
+    "label": "Smart Energy Monitor Ingestion",
+    "disabled": false
+  },
+  {
+    "id": "mqtt-tls-cfg",
+    "type": "tls-config",
+    "name": "Mosquitto-mTLS",
+    "cert": "/certs/nodered-gw.crt",
+    "key": "/certs/nodered-gw.key",
+    "ca": "/certs/ca.crt",
+    "verifyservercert": true
+  },
+  {
+    "id": "mqtt-broker-cfg",
+    "type": "mqtt-broker",
+    "name": "sem-mosquitto",
+    "broker": "mosquitto",
+    "port": "8883",
+    "tls": "mqtt-tls-cfg",
+    "clientid": "nodered-gw",
+    "usetls": true,
+    "protocolVersion": "4",
+    "keepalive": "30"
+  },
+  {
+    "id": "mqtt-in-telemetry",
+    "type": "mqtt in",
+    "z": "sem-flow-tab",
+    "name": "Telemetry In",
+    "topic": "devices/+/telemetry",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "mqtt-broker-cfg",
+    "x": 140,
+    "y": 100,
+    "wires": [["fn-format-lp"]]
+  },
+  {
+    "id": "fn-format-lp",
+    "type": "function",
+    "z": "sem-flow-tab",
+    "name": "To Influx Line Protocol",
+    "func": "const d = typeof msg.payload === 'string' ? JSON.parse(msg.payload) : msg.payload;\nconst dev = d.device_id || 'esp32-sem-01';\nconst ch1 = d.ch1 || {};\nconst ch2 = d.ch2 || {};\nmsg.headers = {\n  'Authorization': 'Token ' + env.get('INFLUXDB_TOKEN'),\n  'Content-Type': 'text/plain; charset=utf-8'\n};\nmsg.url = 'http://influxdb:8086/api/v2/write?org=' + encodeURIComponent(env.get('INFLUXDB_ORG')) + '&bucket=' + encodeURIComponent(env.get('INFLUXDB_BUCKET')) + '&precision=ms';\nmsg.payload = `telemetry,device=${dev} ch1_v=${ch1.v||0},ch1_ma=${ch1.ma||0},ch2_v=${ch2.v||0},ch2_ma=${ch2.ma||0},fault1=${ch1.fault||0}i,fault2=${ch2.fault||0}i`;\nreturn msg;",
+    "outputs": 1,
+    "x": 380,
+    "y": 100,
+    "wires": [["http-write-influx"]]
+  },
+  {
+    "id": "http-write-influx",
+    "type": "http request",
+    "z": "sem-flow-tab",
+    "name": "Write InfluxDB v2",
+    "method": "POST",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "x": 620,
+    "y": 100,
+    "wires": [[]]
+  }
+]
