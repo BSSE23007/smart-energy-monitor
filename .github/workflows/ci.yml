@@ -37,10 +37,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Docker Compose & Config Security Scan (Trivy)
-        runs: |
+        run: |
           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
           trivy config --severity HIGH,CRITICAL --exit-code 1 docker/
-        with:
-          scan-type: "config"
-          scan-ref: "docker/"
-          severity: "HIGH,CRITICAL"
