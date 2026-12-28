@@ -1,0 +1,22 @@
+# Mosquitto Topic ACLs (CN mapped via use_identity_as_username true)
+
+user esp32-sem-01
+topic write devices/esp32-sem-01/telemetry
+topic write devices/esp32-sem-01/status
+topic write devices/esp32-sem-01/shadow/reported
+topic read  devices/esp32-sem-01/shadow/delta
+topic read  devices/esp32-sem-01/ota/manifest
+
+user sim-client
+topic write devices/esp32-sem-01/telemetry
+topic write devices/esp32-sem-01/status
+topic write devices/esp32-sem-01/shadow/reported
+topic write devices/esp32-sem-01/shadow/update
+topic read  devices/esp32-sem-01/shadow/delta
+
+user nodered-gw
+topic readwrite devices/+/telemetry
+topic readwrite devices/+/status
+topic readwrite devices/+/shadow/#
+topic readwrite devices/+/ota/#
+topic readwrite analytics/+/anomaly
